@@ -89,3 +89,40 @@ sudo -u ftpdirector git init
 - Each subsequent milestone will be committed and versioned under the `ftpdirector` user.  
 
 
+### 🧾 File Ownership and Permissions Model (as of 2025-10-31)
+
+**Objective:**  
+Maintain a secure and production-aligned ownership model where core application assets are isolated under the service account, while shared feed directories remain accessible to other systems that exchange data with FTPDirector.
+
+---
+
+#### **User and Group Context**
+| Element | Value |
+|----------|--------|
+| User | `ftpdirector` (UID 1004) |
+| Primary Group | `newsfeeds` |
+| Supplementary Groups | `sftpusers`, `send2print`, `stg-send2print`, `dev-send2print`, `datafeeds`, `ftpdirector` |
+
+This mirrors the production environment to ensure seamless interoperability between development and live systems.
+
+---
+
+#### **Ownership Policy**
+
+| Path | Owner | Group | Purpose |
+|------|--------|--------|----------|
+| `/opt/ftpdirector` | `ftpdirector` | `ftpdirector` | Main application and configuration area — restricted to service user. |
+| `/opt/ftpdirector/docs` | `ftpdirector` | `ftpdirector` | Project documentation, not shared. |
+| `/var/log/ftpdirector` | `ftpdirector` | `ftpdirector` | Application log directory — isolated from shared groups. |
+| `/opt/ftpdirector/toSend` | `ftpdirector` | `newsfeeds` | Shared drop zone for feed transfers and SFTP users. |
+| `/opt/ftpdirector/toSend/*` | `ftpdirector` | `newsfeeds` | Subdirectories and files retain shared access rights. |
+
+---
+
+#### **Rationale**
+- **Isolation:** Core application components remain owned by the service, protecting integrity of the executable and configuration base.  
+- **Collaboration:** `newsfeeds` group ownership for `toSend` enables interoperability with external ingestion, print, and datafeed systems.  
+- **Security:** Controlled permissions prevent non-service users from modifying critical application or log data.  
+- **Parity:** Mirrors production server behavior for accurate testing and deployment alignment.
+
+
